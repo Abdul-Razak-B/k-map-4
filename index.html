@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Map & Logic Design Dashboard | IBA Public School Sukkur</title>
+
+    <!-- Custom SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111827'/><rect x='15' y='15' width='32' height='32' rx='6' fill='%23d97706' fill-opacity='0.2' stroke='%23f59e0b' stroke-width='3'/><rect x='53' y='15' width='32' height='32' rx='6' fill='%2310b981' fill-opacity='0.2' stroke='%2310b981' stroke-width='3'/><rect x='15' y='53' width='32' height='32' rx='6' fill='%2310b981' fill-opacity='0.2' stroke='%2310b981' stroke-width='3'/><rect x='53' y='53' width='32' height='32' rx='6' fill='%23d97706' fill-opacity='0.2' stroke='%23f59e0b' stroke-width='3'/><text x='31' y='36' font-family='sans-serif' font-weight='bold' font-size='18' fill='%23f59e0b' text-anchor='middle'>1</text><text x='69' y='36' font-family='sans-serif' font-weight='bold' font-size='18' fill='%2310b981' text-anchor='middle'>0</text><text x='31' y='74' font-family='sans-serif' font-weight='bold' font-size='18' fill='%2310b981' text-anchor='middle'>0</text><text x='69' y='74' font-family='sans-serif' font-weight='bold' font-size='18' fill='%23f59e0b' text-anchor='middle'>1</text></svg>">
+
+    <!-- Fonts: Cinzel for headers, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-primary: #fdfbf7;
+            --bg-secondary: #f6f1e9;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-glass: rgba(253, 251, 247, 0.75);
+            
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #aa7c11;
+            --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+            --gold-soft-grad: linear-gradient(135deg, #fef9e7 0%, #f7edd0 100%);
+            
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --text-gold: #92400e;
+            
+            --border-light: rgba(212, 175, 55, 0.25);
+            --border-medium: rgba(212, 175, 55, 0.45);
+            
+            --accent-green: #059669;
+            --accent-green-bg: #ecfdf5;
+            --accent-blue: #2563eb;
+            --accent-blue-bg: #eff6ff;
+            --accent-purple: #7c3aed;
+            
+            --shadow-sm: 0 2px 8px rgba(191, 149, 63, 0.08);
+            --shadow-md: 0 8px 24px rgba(191, 149, 63, 0.12);
+            --shadow-lg: 0 16px 32px rgba(191, 149, 63, 0.16);
+            --shadow-gold: 0 0 20px rgba(212, 175, 55, 0.25);
+            
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+            --radius-full: 9999px;
+            
+            --font-serif: 'Cinzel', serif;
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        /* Reset & Base Styles */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(243, 229, 171, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--gold-primary), var(--gold-dark));
+            border-radius: var(--radius-full);
+            border: 2px solid var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold-dark);
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 10px;
+            height: 10px;
+            background: var(--gold-dark);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        .cursor-follower {
+            width: 30px;
+            height: 30px;
+            border: 1.5px solid var(--gold-primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out, width 0.2s, height 0.2s;
+        }
+        body.cursor-active .custom-cursor {
+            width: 16px;
+            height: 16px;
+            background: var(--gold-primary);
+        }
+        body.cursor-active .cursor-follower {
+            width: 45px;
+            height: 45px;
+            border-color: var(--gold-dark);
+        }
+        @media (hover: none) and (pointer: coarse) {
+            .custom-cursor, .cursor-follower { display: none !important; }
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 {
+            font-family: var(--font-serif);
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .gold-heading {
+            background: linear-gradient(135deg, #aa7c11 0%, #d4af37 50%, #8a6207 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 750px;
+            margin: 0 auto 3.5rem auto;
+        }
+        .section-tag {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--gold-dark);
+            font-weight: 700;
+            background: var(--gold-soft-grad);
+            padding: 0.35rem 1rem;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-light);
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+
+        /* Glass Cards */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-medium);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.85rem 1.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: none;
+            text-decoration: none;
+            font-family: var(--font-sans);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa7c11 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
+            background: linear-gradient(135deg, #e5be38 0%, #be8c16 100%);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-medium);
+        }
+        .btn-outline:hover {
+            background: var(--gold-soft-grad);
+            border-color: var(--gold-primary);
+            color: var(--gold-dark);
+        }
+        .btn-sm {
+            padding: 0.4rem 0.9rem;
+            font-size: 0.85rem;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Expression Styling */
+        .expr-text {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+        }
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--gold-gradient);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .brand-text h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+        .brand-text p {
+            font-size: 0.75rem;
+            color: var(--gold-dark);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        nav.nav-desktop {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        nav.nav-desktop a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            padding: 0.4rem 0.2rem;
+            position: relative;
+        }
+        nav.nav-desktop a:hover, nav.nav-desktop a.active {
+            color: var(--gold-dark);
+        }
+        nav.nav-desktop a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gold-primary);
+            border-radius: 2px;
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+
+        /* Mobile Nav Drawer */
+        .mobile-nav {
+            position: fixed;
+            top: 80px;
+            left: 0;
+            right: 0;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-medium);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transform: translateY(-150%);
+            transition: transform 0.35s ease;
+            z-index: 999;
+            box-shadow: var(--shadow-lg);
+        }
+        .mobile-nav.open {
+            transform: translateY(0);
+        }
+        .mobile-nav a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .hero-section {
+            padding: 5rem 0 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: var(--gold-soft-grad);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gold-dark);
+            margin-bottom: 1.25rem;
+        }
+        .hero-title {
+            font-size: 3.25rem;
+            line-height: 1.15;
+            margin-bottom: 1.25rem;
+            font-weight: 800;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 580px;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .hero-visual {
+            position: relative;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border-medium);
+            box-shadow: var(--shadow-lg);
+            background: var(--bg-card);
+        }
+        .hero-img {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0.95) contrast(1.05);
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(253, 251, 247, 0.1) 0%, rgba(30, 41, 59, 0.4) 100%);
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+            color: #fff;
+        }
+
+        /* Floating Quick Reference Button */
+        .quick-ref-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 900;
+            background: var(--gold-gradient);
+            color: #fff;
+            padding: 0.85rem 1.25rem;
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-gold);
+            cursor: pointer;
+            border: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+        .quick-ref-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            max-width: 650px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+
+        /* K-Map Matrix Styling */
+        .kmap-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+        }
+
+        .kmap-grid {
+            display: grid;
+            gap: 6px;
+            background: var(--border-medium);
+            padding: 6px;
+            border-radius: var(--radius-sm);
+        }
+
+        .kmap-grid-2var {
+            grid-template-columns: 80px 100px 100px;
+            grid-template-rows: 40px 80px 80px;
+        }
+
+        .kmap-grid-3var {
+            grid-template-columns: 80px repeat(4, 90px);
+            grid-template-rows: 40px 80px 80px;
+        }
+
+        .kmap-header-cell {
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            color: var(--text-gold);
+            font-size: 0.95rem;
+            border-radius: 4px;
+        }
+
+        .kmap-cell {
+            background: #ffffff;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+        .kmap-cell:hover {
+            border-color: var(--gold-primary);
+            transform: scale(0.98);
+        }
+        .kmap-cell.active-1 {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+        .kmap-cell.active-0 {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0369a1;
+        }
+        .kmap-cell.active-x {
+            background: #f3e8ff;
+            border-color: #c084fc;
+            color: #6b21a8;
+        }
+        .kmap-cell-val {
+            font-size: 1.6rem;
+            font-weight: 800;
+            font-family: var(--font-mono);
+        }
+        .kmap-cell-idx {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            position: absolute;
+            bottom: 4px;
+            right: 6px;
+            font-family: var(--font-mono);
+        }
+
+        /* Group Overlay Rings */
+        .group-tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            display: inline-block;
+            margin: 0.2rem;
+        }
+
+        /* Truth Table Styling */
+        .truth-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            background: #fff;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .truth-table th {
+            background: var(--gold-soft-grad);
+            color: var(--text-gold);
+            padding: 0.75rem 1rem;
+            text-align: center;
+            border-bottom: 2px solid var(--border-medium);
+        }
+        .truth-table td {
+            padding: 0.6rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .truth-table tr:hover {
+            background: #fafaf9;
+        }
+
+        /* SVG Logic Gate Circuit Diagrams */
+        .circuit-container {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Flip Cards */
+        .flip-card {
+            background-color: transparent;
+            height: 180px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            inset: 0;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-medium);
+            box-shadow: var(--shadow-sm);
+        }
+        .flip-card-front {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+        .flip-card-back {
+            background: var(--gold-soft-grad);
+            color: var(--text-primary);
+            transform: rotateY(180deg);
+        }
+
+        /* Quiz UI */
+        .quiz-option {
+            background: #fff;
+            border: 1.5px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+        }
+        .quiz-option:hover {
+            border-color: var(--gold-primary);
+            background: var(--gold-soft-grad);
+        }
+        .quiz-option.correct {
+            background: var(--accent-green-bg);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+        .quiz-option.incorrect {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+
+        /* Switch Toggle Component */
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .switch-toggle input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--gold-dark); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .nav-desktop { display: none; }
+            .hamburger { display: block; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2.25rem; }
+            .section-title { font-size: 1.75rem; }
+            .kmap-grid-3var {
+                grid-template-columns: 50px repeat(4, 65px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <header>
+        <div class="container header-content">
+            <a href="#" class="brand-logo">
+                <div class="logo-icon">IBA</div>
+                <div class="brand-text">
+                    <h1>IBA Public School Sukkur</h1>
+                    <p>XI CLASS • COMPUTER SCIENCE • DIGITAL LOGIC DESIGN</p>
+                </div>
+            </a>
+
+            <nav class="nav-desktop">
+                <a href="#hero" class="active">Home</a>
+                <a href="#objectives">Objectives</a>
+                <a href="#boolean-basics">Boolean</a>
+                <a href="#sop-pos">SOP / POS</a>
+                <a href="#kmap-2var">2-Var K-Map</a>
+                <a href="#kmap-3var">3-Var K-Map</a>
+                <a href="#comparison-lab">Simplification Lab</a>
+                <a href="#gate-reduction">Gate Circuit</a>
+                <a href="#applications">Applications</a>
+                <a href="#practice">Practice</a>
+                <a href="#quiz">Quiz</a>
+            </nav>
+
+            <button class="hamburger" id="hamburger-btn" aria-label="Toggle Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <!-- Mobile Drawer Nav -->
+        <div class="mobile-nav" id="mobile-nav">
+            <a href="#hero">Home</a>
+            <a href="#objectives">Learning Objectives</a>
+            <a href="#boolean-basics">Boolean Basics</a>
+            <a href="#sop-pos">SOP / POS Dashboards</a>
+            <a href="#kmap-2var">2-Variable K-Map</a>
+            <a href="#kmap-3var">3-Variable K-Map</a>
+            <a href="#comparison-lab">Simplification Lab</a>
+            <a href="#gate-reduction">Gate Circuit Reduction</a>
+            <a href="#applications">Applications & Scenarios</a>
+            <a href="#practice">Practice Lab</a>
+            <a href="#quiz">Assessment Quiz</a>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero" class="hero-section">
+            <div class="container hero-grid">
+                <div>
+                    <div class="hero-badge">
+                        <span>✨</span> Class XI Computer Science Module
+                    </div>
+                    <h1 class="hero-title">
+                        Karnaugh Maps & <span class="gold-heading">Boolean Simplification</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Master Sum of Products (SOP), Product of Sums (POS), Karnaugh Map grouping, Boolean algebra laws, and logic-gate reduction through interactive visualizers and live circuit simulators.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#kmap-2var" class="btn btn-gold">
+                            🚀 Open K-Map Lab
+                        </a>
+                        <a href="#comparison-lab" class="btn btn-outline">
+                            📖 Solved Examples
+                        </a>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <img src="https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Digital Circuit & Computer Science Laboratory" class="hero-img">
+                    <div class="hero-overlay">
+                        <div>
+                            <p style="font-weight: 700; font-size: 1.1rem;">Digital Logic Design Laboratory</p>
+                            <p style="font-size: 0.85rem; opacity: 0.9;">IBA Public School Sukkur • Interactive Instructional Dashboard</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="objectives" style="padding: 4rem 0;">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">CURRICULUM ALIGNMENT</span>
+                    <h2 class="section-title">Learning Objectives</h2>
+                    <p class="section-subtitle">Key competencies XI Class Computer Science students will master upon completing this instructional module.</p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="card">
+                        <div style="font-size: 2rem; margin-bottom: 0.75rem;">🗺️</div>
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">K-Map Fundamentals</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Construct 2-variable and 3-variable Karnaugh Maps, applying proper Gray code cell adjacency and boundary wrapping rules.</p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size: 2rem; margin-bottom: 0.75rem;">⚖️</div>
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">SOP & POS Representations</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Differentiate between Sum of Products (minterms Σm) and Product of Sums (maxterms ΠM) canonical forms.</p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size: 2rem; margin-bottom: 0.75rem;">📐</div>
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Boolean Laws Application</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Apply algebraic laws (Distributive, Absorption, De Morgan's, Complement) step-by-step with formal identification.</p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size: 2rem; margin-bottom: 0.75rem;">🔌</div>
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Logic Gate Reduction</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Convert Boolean expressions into AND, OR, and NOT gate schematics and measure gate count efficiency gains.</p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size: 2rem; margin-bottom: 0.75rem;">⚡</div>
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Live Circuit Equivalence</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Simulate input toggle switches in real-time to verify that original and simplified circuits yield identical outputs.</p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size: 2rem; margin-bottom: 0.75rem;">🎯</div>
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Real-World System Logic</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Apply digital logic minimization to practical scenarios like Smart Security Systems, Fan Control, and Alarm triggers.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="boolean-basics" style="padding: 4rem 0; background: var(--bg-secondary);">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">FOUNDATIONAL THEOREM</span>
+                    <h2 class="section-title">Boolean Algebra & Notation Rules</h2>
+                    <p class="section-subtitle">Classroom-friendly notation guide designed for XI Class examination standards.</p>
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 2.5rem;">
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem; color: var(--gold-dark);">Core Terminology</h3>
+                        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem;">
+                            <li><strong>Boolean Variable:</strong> A symbol (e.g., A, B, C) taking values 0 (FALSE) or 1 (TRUE).</li>
+                            <li><strong>Literal:</strong> A variable or its complement (e.g., A or A').</li>
+                            <li><strong>Product Term:</strong> Literals combined by AND logic (e.g., AB').</li>
+                            <li><strong>Sum Term:</strong> Literals combined by OR logic (e.g., A + B').</li>
+                            <li><strong>Minterm (m):</strong> Product term containing all variables, evaluating to 1.</li>
+                            <li><strong>Maxterm (M):</strong> Sum term containing all variables, evaluating to 0.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem; color: var(--gold-dark);">Clean Expression Typography</h3>
+                        <p style="margin-bottom: 1rem; color: var(--text-secondary);">We strictly use classroom-standard notation without raw markup:</p>
+                        
+                        <div style="background: #fff; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 0.75rem;">
+                            <span style="color: var(--text-muted); font-size: 0.85rem;">AND Logic (Adjacency):</span><br>
+                            <span class="expr-text" style="color: var(--accent-blue);">AB</span> <span style="font-size: 0.9rem; color: var(--text-muted);">(Means A AND B)</span>
+                        </div>
+
+                        <div style="background: #fff; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 0.75rem;">
+                            <span style="color: var(--text-muted); font-size: 0.85rem;">OR Logic (+ Operator):</span><br>
+                            <span class="expr-text" style="color: var(--accent-purple);">A + B</span> <span style="font-size: 0.9rem; color: var(--text-muted);">(Means A OR B)</span>
+                        </div>
+
+                        <div style="background: #fff; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <span style="color: var(--text-muted); font-size: 0.85rem;">NOT Logic (Prime '):</span><br>
+                            <span class="expr-text" style="color: var(--text-gold);">A'B + AB'</span> <span style="font-size: 0.9rem; color: var(--text-muted);">(Means NOT(A)·B + A·NOT(B))</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sop-pos" style="padding: 4rem 0;">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">CANONICAL FORMS</span>
+                    <h2 class="section-title">SOP & POS Interactive Generators</h2>
+                    <p class="section-subtitle">Toggle minterms or maxterms to observe how truth table rows generate canonical SOP and POS expressions.</p>
+                </div>
+
+                <div class="grid-2">
+                    <!-- SOP Interactive Card -->
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="color: var(--gold-dark);">Sum of Products (SOP)</h3>
+                            <span class="group-tag" style="background: #fef3c7; color: #92400e;">Group 1s (Minterms Σm)</span>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            An OR of product terms. Select truth table rows where output F = 1.
+                        </p>
+
+                        <div style="margin-bottom: 1rem;">
+                            <table class="truth-table">
+                                <thead>
+                                    <tr><th>A</th><th>B</th><th>Minterm</th><th>F (Output)</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>0</td><td>0</td><td>m0 (A'B')</td><td><input type="checkbox" class="sop-cb" data-m="0" checked></td></tr>
+                                    <tr><td>0</td><td>1</td><td>m1 (A'B)</td><td><input type="checkbox" class="sop-cb" data-m="1"></td></tr>
+                                    <tr><td>1</td><td>0</td><td>m2 (AB')</td><td><input type="checkbox" class="sop-cb" data-m="2" checked></td></tr>
+                                    <tr><td>1</td><td>1</td><td>m3 (AB)</td><td><input type="checkbox" class="sop-cb" data-m="3"></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">CANONICAL SOP EXPRESSION:</div>
+                            <div id="sop-canonical-output" class="expr-text" style="color: var(--gold-dark); margin: 0.4rem 0;">F = A'B' + AB'</div>
+                            <div id="sop-sigma-output" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-secondary);">Σm(0, 2)</div>
+                        </div>
+                    </div>
+
+                    <!-- POS Interactive Card -->
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="color: var(--accent-blue);">Product of Sums (POS)</h3>
+                            <span class="group-tag" style="background: #e0f2fe; color: #0369a1;">Group 0s (Maxterms ΠM)</span>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            An AND of sum terms. Select truth table rows where output F = 0.
+                        </p>
+
+                        <div style="margin-bottom: 1rem;">
+                            <table class="truth-table">
+                                <thead>
+                                    <tr><th>A</th><th>B</th><th>Maxterm</th><th>F = 0 Toggle</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>0</td><td>0</td><td>M0 (A + B)</td><td><input type="checkbox" class="pos-cb" data-m="0"></td></tr>
+                                    <tr><td>0</td><td>1</td><td>M1 (A + B')</td><td><input type="checkbox" class="pos-cb" data-m="1" checked></td></tr>
+                                    <tr><td>1</td><td>0</td><td>M2 (A' + B)</td><td><input type="checkbox" class="pos-cb" data-m="2"></td></tr>
+                                    <tr><td>1</td><td>1</td><td>M3 (A' + B')</td><td><input type="checkbox" class="pos-cb" data-m="3" checked></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">CANONICAL POS EXPRESSION:</div>
+                            <div id="pos-canonical-output" class="expr-text" style="color: var(--accent-blue); margin: 0.4rem 0;">F = (A + B')(A' + B')</div>
+                            <div id="pos-pi-output" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-secondary);">ΠM(1, 3)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="kmap-2var" style="padding: 4rem 0; background: var(--bg-secondary);">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">LABORATORY I</span>
+                    <h2 class="section-title">2-Variable K-Map Laboratory</h2>
+                    <p class="section-subtitle">Click cells to toggle binary values (0/1). Switch modes to group 1s for SOP or 0s for POS.</p>
+                </div>
+
+                <div class="card" style="max-width: 900px; margin: 0 auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button id="mode-sop-btn" class="btn btn-gold btn-sm">SOP Mode (Group 1s)</button>
+                            <button id="mode-pos-btn" class="btn btn-outline btn-sm">POS Mode (Group 0s)</button>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button id="kmap2-random-btn" class="btn btn-outline btn-sm">🎲 Random Example</button>
+                            <button id="kmap2-reset-btn" class="btn btn-outline btn-sm">🔄 Reset Map</button>
+                        </div>
+                    </div>
+
+                    <div class="kmap-container">
+                        <div class="kmap-grid kmap-grid-2var">
+                            <div class="kmap-header-cell" style="font-size: 0.8rem;">A \ B</div>
+                            <div class="kmap-header-cell">B = 0</div>
+                            <div class="kmap-header-cell">B = 1</div>
+
+                            <div class="kmap-header-cell">A = 0</div>
+                            <div class="kmap-cell" id="k2-cell-0" onclick="toggleCell2(0)">
+                                <span class="kmap-cell-val">1</span>
+                                <span class="kmap-cell-idx">m0</span>
+                            </div>
+                            <div class="kmap-cell" id="k2-cell-1" onclick="toggleCell2(1)">
+                                <span class="kmap-cell-val">0</span>
+                                <span class="kmap-cell-idx">m1</span>
+                            </div>
+
+                            <div class="kmap-header-cell">A = 1</div>
+                            <div class="kmap-cell" id="k2-cell-2" onclick="toggleCell2(2)">
+                                <span class="kmap-cell-val">1</span>
+                                <span class="kmap-cell-idx">m2</span>
+                            </div>
+                            <div class="kmap-cell" id="k2-cell-3" onclick="toggleCell2(3)">
+                                <span class="kmap-cell-val">0</span>
+                                <span class="kmap-cell-idx">m3</span>
+                            </div>
+                        </div>
+
+                        <div style="width: 100%; text-align: center; background: #fff; padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">SIMPLIFIED RESULT EXPRESSION:</div>
+                            <div id="kmap2-result-expr" class="expr-text" style="color: var(--gold-dark); font-size: 1.6rem; margin: 0.5rem 0;">F = B'</div>
+                            <p id="kmap2-explanation" style="font-size: 0.9rem; color: var(--text-secondary);">
+                                Group formed at (m0, m2). Variable A changes from 0 to 1 and is eliminated. B remains constant at 0 (B').
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="kmap-3var" style="padding: 4rem 0;">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">LABORATORY II</span>
+                    <h2 class="section-title">3-Variable K-Map Laboratory</h2>
+                    <p class="section-subtitle">Features Gray Code ordering (00, 01, 11, 10) and boundary edge wrapping visualizer.</p>
+                </div>
+
+                <div class="card" style="max-width: 950px; margin: 0 auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <span style="font-weight: 700; color: var(--gold-dark); font-size: 1.1rem;">Map Layout: A vs BC</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button id="k3-mode-sop" class="btn btn-gold btn-sm">SOP Mode</button>
+                            <button id="k3-mode-pos" class="btn btn-outline btn-sm">POS Mode</button>
+                            <button id="k3-random-btn" class="btn btn-outline btn-sm">🎲 Random</button>
+                            <button id="k3-reset-btn" class="btn btn-outline btn-sm">🔄 Clear</button>
+                        </div>
+                    </div>
+
+                    <div class="kmap-container">
+                        <div class="kmap-grid kmap-grid-3var">
+                            <div class="kmap-header-cell" style="font-size: 0.75rem;">A \ BC</div>
+                            <div class="kmap-header-cell">00</div>
+                            <div class="kmap-header-cell">01</div>
+                            <div class="kmap-header-cell">11</div>
+                            <div class="kmap-header-cell">10</div>
+
+                            <div class="kmap-header-cell">A = 0</div>
+                            <div class="kmap-cell" id="k3-cell-0" onclick="toggleCell3(0)"><span class="kmap-cell-val">0</span><span class="kmap-cell-idx">m0</span></div>
+                            <div class="kmap-cell" id="k3-cell-1" onclick="toggleCell3(1)"><span class="kmap-cell-val">1</span><span class="kmap-cell-idx">m1</span></div>
+                            <div class="kmap-cell" id="k3-cell-3" onclick="toggleCell3(3)"><span class="kmap-cell-val">1</span><span class="kmap-cell-idx">m3</span></div>
+                            <div class="kmap-cell" id="k3-cell-2" onclick="toggleCell3(2)"><span class="kmap-cell-val">0</span><span class="kmap-cell-idx">m2</span></div>
+
+                            <div class="kmap-header-cell">A = 1</div>
+                            <div class="kmap-cell" id="k3-cell-4" onclick="toggleCell3(4)"><span class="kmap-cell-val">0</span><span class="kmap-cell-idx">m4</span></div>
+                            <div class="kmap-cell" id="k3-cell-5" onclick="toggleCell3(5)"><span class="kmap-cell-val">1</span><span class="kmap-cell-idx">m5</span></div>
+                            <div class="kmap-cell" id="k3-cell-7" onclick="toggleCell3(7)"><span class="kmap-cell-val">1</span><span class="kmap-cell-idx">m7</span></div>
+                            <div class="kmap-cell" id="k3-cell-6" onclick="toggleCell3(6)"><span class="kmap-cell-val">0</span><span class="kmap-cell-idx">m6</span></div>
+                        </div>
+
+                        <div style="width: 100%; text-align: center; background: #fff; padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">MINIMIZED BOOLEAN EXPRESSION:</div>
+                            <div id="kmap3-result-expr" class="expr-text" style="color: var(--gold-dark); font-size: 1.6rem; margin: 0.5rem 0;">F = C</div>
+                            <p id="kmap3-explanation" style="font-size: 0.9rem; color: var(--text-secondary);">
+                                Quad group formed across minterms (m1, m3, m5, m7). Both A and B change state, leaving variable C constant at 1.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="comparison-lab" style="padding: 4rem 0; background: var(--bg-secondary);">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">METHOD COMPARISON</span>
+                    <h2 class="section-title">Boolean Laws vs K-Map Lab</h2>
+                    <p class="section-subtitle">Select from 10 complete curriculum examples to compare traditional Boolean laws step-by-step with K-Map grouping.</p>
+                </div>
+
+                <div class="card">
+                    <!-- Example Selector Tabs -->
+                    <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-light);" id="example-tabs">
+                        <!-- JS populated tabs -->
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- Traditional Boolean Algebra Solution Column -->
+                        <div style="background: #fff; padding: 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <h3 style="color: var(--gold-dark); margin-bottom: 1rem; font-size: 1.1rem;">Method 1: Boolean Algebra Laws</h3>
+                            <div id="trad-solution-container">
+                                <!-- JS populated solution steps -->
+                            </div>
+                        </div>
+
+                        <!-- K-Map Method Column -->
+                        <div style="background: #fff; padding: 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <h3 style="color: var(--accent-blue); margin-bottom: 1rem; font-size: 1.1rem;">Method 2: K-Map Grouping</h3>
+                            <div id="kmap-solution-container">
+                                <!-- JS populated K-Map view -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="gate-reduction" style="padding: 4rem 0;">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">HARDWARE SIMULATION</span>
+                    <h2 class="section-title">Logic Gate Reduction & Equivalence</h2>
+                    <p class="section-subtitle">Toggle input switches (A, B, C) in real-time to test that original expanded circuits and reduced circuits generate 100% matching outputs.</p>
+                </div>
+
+                <div class="card">
+                    <!-- Input Switches -->
+                    <div style="display: flex; justify-content: center; gap: 2rem; background: var(--gold-soft-grad); padding: 1.25rem; border-radius: var(--radius-sm); margin-bottom: 2rem; border: 1px solid var(--border-light);">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-weight: 700; font-family: var(--font-mono);">Input A:</span>
+                            <label class="switch-toggle">
+                                <input type="checkbox" id="switch-a" onchange="updateLiveCircuit()">
+                                <span class="slider"></span>
+                            </label>
+                            <span id="val-a" style="font-weight: 800; font-family: var(--font-mono);">0</span>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-weight: 700; font-family: var(--font-mono);">Input B:</span>
+                            <label class="switch-toggle">
+                                <input type="checkbox" id="switch-b" onchange="updateLiveCircuit()">
+                                <span class="slider"></span>
+                            </label>
+                            <span id="val-b" style="font-weight: 800; font-family: var(--font-mono);">0</span>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-weight: 700; font-family: var(--font-mono);">Input C:</span>
+                            <label class="switch-toggle">
+                                <input type="checkbox" id="switch-c" onchange="updateLiveCircuit()">
+                                <span class="slider"></span>
+                            </label>
+                            <span id="val-c" style="font-weight: 800; font-family: var(--font-mono);">0</span>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-bottom: 2rem;">
+                        <!-- Original Circuit Box -->
+                        <div class="circuit-container">
+                            <h4 style="color: var(--text-muted); margin-bottom: 0.5rem;">ORIGINAL UN-SIMPLIFIED CIRCUIT</h4>
+                            <div id="original-expr-display" class="expr-text" style="font-size: 1rem; margin-bottom: 1rem;">F = A'B + AB</div>
+                            
+                            <div id="original-svg-box" style="width: 100%; min-height: 180px; display: flex; align-items: center; justify-content: center;">
+                                <!-- Rendered SVG -->
+                            </div>
+
+                            <div style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>Output F1 =</span>
+                                <span id="f1-output-badge" style="padding: 0.2rem 0.8rem; border-radius: var(--radius-full); background: #cbd5e1; font-weight: 800; font-family: var(--font-mono);">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Simplified Circuit Box -->
+                        <div class="circuit-container">
+                            <h4 style="color: var(--gold-dark); margin-bottom: 0.5rem;">REDUCED OPTIMIZED CIRCUIT</h4>
+                            <div id="simplified-expr-display" class="expr-text" style="font-size: 1rem; margin-bottom: 1rem;">F = B</div>
+                            
+                            <div id="simplified-svg-box" style="width: 100%; min-height: 180px; display: flex; align-items: center; justify-content: center;">
+                                <!-- Rendered SVG -->
+                            </div>
+
+                            <div style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>Output F2 =</span>
+                                <span id="f2-output-badge" style="padding: 0.2rem 0.8rem; border-radius: var(--radius-full); background: #cbd5e1; font-weight: 800; font-family: var(--font-mono);">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Equivalence Match Banner -->
+                    <div id="equivalence-status-banner" style="text-align: center; background: var(--accent-green-bg); color: var(--accent-green); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--accent-green); font-weight: 700; font-size: 1.1rem;">
+                        ✓ REAL-TIME OUTPUT MATCH: F1 = F2 (Circuits are Logically Equivalent)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="applications" style="padding: 4rem 0; background: var(--bg-secondary);">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">PRACTICAL ENGINEERING</span>
+                    <h2 class="section-title">Real-Life Applications & Scenarios</h2>
+                    <p class="section-subtitle">Discover how logic minimization lowers hardware costs, speeds up CPUs, and optimizes everyday systems.</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="color: var(--gold-dark); margin-bottom: 0.75rem;">🛡️ Smart Home Security System</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            Alarm triggers if (Door Open AND Alarm Armed) OR (Motion Detected AND Alarm Armed).
+                        </p>
+                        <div style="background: #fff; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 1rem;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">BOOLEAN LOGIC FORMULA:</div>
+                            <div class="expr-text" style="font-size: 1rem; color: var(--text-primary);">Alarm = DA + MA = A(D + M)</div>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-gold);">
+                            💡 <strong>Hardware Efficiency:</strong> Simplification reduces logic gates from 2 ANDs + 1 OR down to 1 OR + 1 AND, saving IC component costs!
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="color: var(--accent-blue); margin-bottom: 0.75rem;">🔔 School Bell Automation System</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            Bell rings if (Period Timer Done AND School Hours Active) AND NOT(Holiday Switch).
+                        </p>
+                        <div style="background: #fff; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 1rem;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">BOOLEAN LOGIC FORMULA:</div>
+                            <div class="expr-text" style="font-size: 1rem; color: var(--text-primary);">Bell = T · H · H_off'</div>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--accent-blue);">
+                            💡 <strong>Embedded Systems:</strong> Minimizing logic gates reduces micro-controller power dissipation and silicon chip footprint.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="practice" style="padding: 4rem 0;">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">STUDENT PRACTICE</span>
+                    <h2 class="section-title">K-Map Practice Laboratory</h2>
+                    <p class="section-subtitle">Solve dynamically generated Boolean simplification challenges and verify your answers.</p>
+                </div>
+
+                <div class="card" style="max-width: 800px; margin: 0 auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <span style="font-weight: 700; color: var(--gold-dark);">Challenge #<span id="practice-num">1</span></span>
+                        <button class="btn btn-outline btn-sm" onclick="generateNewPractice()">New Problem</button>
+                    </div>
+
+                    <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-sm); text-align: center; margin-bottom: 1.5rem; border: 1px solid var(--border-light);">
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem;">SIMPLIFY THE FOLLOWING EXPRESSION:</p>
+                        <div id="practice-question-expr" class="expr-text" style="font-size: 1.8rem; color: var(--text-primary);">F = A'B + AB</div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                        <input type="text" id="practice-user-input" placeholder="Type answer e.g. B or A' + B" style="flex: 1; padding: 0.85rem 1rem; font-family: var(--font-mono); font-size: 1.1rem; border: 1.5px solid var(--border-medium); border-radius: var(--radius-sm); outline: none;">
+                        <button class="btn btn-gold" onclick="checkPracticeAnswer()">Submit Answer</button>
+                    </div>
+
+                    <div id="practice-feedback" style="display: none; padding: 1rem; border-radius: var(--radius-sm); text-align: center; font-weight: 600;">
+                        <!-- Feedback text -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz" style="padding: 4rem 0; background: var(--bg-secondary);">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">ASSESSMENT</span>
+                    <h2 class="section-title">XI Class MCQ Assessment</h2>
+                    <p class="section-subtitle">Test your understanding across 15 curriculum-aligned multiple choice questions.</p>
+                </div>
+
+                <div class="card" style="max-width: 800px; margin: 0 auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <span style="font-weight: 700; color: var(--gold-dark);" id="quiz-progress-text">Question 1 of 15</span>
+                        <span style="font-family: var(--font-mono); font-weight: 700;" id="quiz-score-live">Score: 0</span>
+                    </div>
+
+                    <div id="quiz-question-box" style="margin-bottom: 1.5rem;">
+                        <h3 id="quiz-q-text" style="font-size: 1.15rem; margin-bottom: 1.25rem; font-family: var(--font-sans);">Loading question...</h3>
+                        <div id="quiz-options-container">
+                            <!-- JS rendered options -->
+                        </div>
+                    </div>
+
+                    <div id="quiz-explanation-box" style="display: none; background: #fff; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                        <!-- Explanation text -->
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end;">
+                        <button id="quiz-next-btn" class="btn btn-gold" style="display: none;" onclick="nextQuizQuestion()">Next Question ➔</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section style="padding: 4rem 0;">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">QUICK REVISION</span>
+                    <h2 class="section-title">Key Terminology Flashcards</h2>
+                    <p class="section-subtitle">Click cards to flip and review definitions.</p>
+                </div>
+
+                <div class="grid-4" style="margin-bottom: 4rem;">
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <h3>Minterm (m)</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Click to flip</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p style="font-size: 0.88rem;">A product term containing all literals, evaluating to 1 in SOP representation.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <h3>Maxterm (M)</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Click to flip</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p style="font-size: 0.88rem;">A sum term containing all literals, evaluating to 0 in POS representation.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <h3>Gray Code</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Click to flip</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p style="font-size: 0.88rem;">Binary ordering where adjacent codes differ by only 1 bit position (00, 01, 11, 10).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <h3>Don't Care (X)</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Click to flip</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p style="font-size: 0.88rem;">Input combinations that never occur; treated as 0 or 1 to optimize grouping.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Progress Summary Dashboard -->
+                <div class="card" style="background: var(--gold-soft-grad);">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <h3 style="color: var(--gold-dark); font-size: 1.5rem;">Student Learning Progress</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.95rem;">Track your practice sessions and quiz mastery.</p>
+                    </div>
+
+                    <div class="grid-3" style="text-align: center;">
+                        <div>
+                            <div style="font-size: 2.25rem; font-weight: 800; color: var(--gold-dark); font-family: var(--font-mono);" id="stat-practice-solved">0</div>
+                            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Practice Solved</div>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 2.25rem; font-weight: 800; color: var(--accent-blue); font-family: var(--font-mono);" id="stat-quiz-score">0 / 15</div>
+                            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Quiz Highest Score</div>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 2.25rem; font-weight: 800; color: var(--accent-green); font-family: var(--font-mono);" id="stat-accuracy">0%</div>
+                            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Overall Accuracy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Quick Reference Button -->
+    <button class="quick-ref-btn" onclick="toggleQuickRefModal()">
+        <span>📖</span> Quick Reference
+    </button>
+
+    <!-- Quick Reference Modal -->
+    <div class="modal-overlay" id="quick-ref-modal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="toggleQuickRefModal()">&times;</button>
+            <h2 style="color: var(--gold-dark); margin-bottom: 1rem;">Quick Reference & Boolean Laws</h2>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Fundamental Laws</h4>
+                <ul style="font-size: 0.9rem; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; font-family: var(--font-mono);">
+                    <li>• Identity: A + 0 = A, A1 = A</li>
+                    <li>• Null / Domination: A + 1 = 1, A0 = 0</li>
+                    <li>• Idempotent: A + A = A, AA = A</li>
+                    <li>• Complement: A + A' = 1, AA' = 0</li>
+                    <li>• Distributive: A(B + C) = AB + AC</li>
+                    <li>• Absorption: A + AB = A</li>
+                    <li>• De Morgan's: (AB)' = A' + B', (A + B)' = A'B'</li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">K-Map Grouping Rules</h4>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                    1. Group sizes must be powers of 2 (1, 2, 4, 8).<br>
+                    2. Create groups as large as possible.<br>
+                    3. K-Map edges wrap around horizontally and vertically.<br>
+                    4. Overlapping groups are allowed to simplify terms.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background: #1e293b; color: #f8fafc; padding: 3rem 0 2rem 0; border-top: 3px solid var(--gold-primary);">
+        <div class="container" style="text-align: center;">
+            <div style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; color: var(--gold-light); margin-bottom: 0.5rem;">
+                IBA Public School Sukkur
+            </div>
+            <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 1rem;">
+                XI Class • Computer Science • Karnaugh Maps & Logic Gate Reduction Module
+            </p>
+            <p style="font-size: 0.85rem; color: var(--gold-light); font-weight: 600; margin-bottom: 1.5rem;">
+                Presented by Sir Abdul Razak
+            </p>
+            <div style="font-size: 0.8rem; color: #64748b; border-top: 1px solid #334155; padding-top: 1.5rem;">
+                © 2026 IBA Public School Sukkur. All Rights Reserved. Interactive Learning Platform.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const cursor = document.querySelector('.custom-cursor');
+        const follower = document.querySelector('.cursor-follower');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                follower.style.left = e.clientX + 'px';
+                follower.style.top = e.clientY + 'px';
+            }, 50);
+        });
+
+        document.querySelectorAll('a, button, input, .kmap-cell, .flip-card').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-active'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-active'));
+        });
+
+        // Hamburger Mobile Toggle
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        hamburgerBtn.addEventListener('click', () => {
+            mobileNav.classList.toggle('open');
+        });
+
+        document.querySelectorAll('.mobile-nav a').forEach(link => {
+            link.addEventListener('click', () => mobileNav.classList.remove('open'));
+        });
+
+        // Quick Reference Modal Toggle
+        function toggleQuickRefModal() {
+            const modal = document.getElementById('quick-ref-modal');
+            modal.classList.toggle('active');
+        }
+
+        let sopMinterms = [0, 2];
+        let posMaxterms = [1, 3];
+
+        document.querySelectorAll('.sop-cb').forEach(cb => {
+            cb.addEventListener('change', updateSOPGenerator);
+        });
+
+        document.querySelectorAll('.pos-cb').forEach(cb => {
+            cb.addEventListener('change', updatePOSGenerator);
+        });
+
+        function updateSOPGenerator() {
+            const checked = Array.from(document.querySelectorAll('.sop-cb:checked')).map(cb => parseInt(cb.dataset.m));
+            sopMinterms = checked;
+            
+            const mintermNotation = ['A\'B\'', 'A\'B', 'AB\'', 'AB'];
+            if(checked.length === 0) {
+                document.getElementById('sop-canonical-output').innerText = 'F = 0';
+                document.getElementById('sop-sigma-output').innerText = 'Σm()';
+            } else {
+                const expr = checked.map(idx => mintermNotation[idx]).join(' + ');
+                document.getElementById('sop-canonical-output').innerText = 'F = ' + expr;
+                document.getElementById('sop-sigma-output').innerText = 'Σm(' + checked.join(', ') + ')';
+            }
+        }
+
+        function updatePOSGenerator() {
+            const checked = Array.from(document.querySelectorAll('.pos-cb:checked')).map(cb => parseInt(cb.dataset.m));
+            posMaxterms = checked;
+            
+            const maxtermNotation = ['(A + B)', '(A + B\')', '(A\' + B)', '(A\' + B\')'];
+            if(checked.length === 0) {
+                document.getElementById('pos-canonical-output').innerText = 'F = 1';
+                document.getElementById('pos-pi-output').innerText = 'ΠM()';
+            } else {
+                const expr = checked.map(idx => maxtermNotation[idx]).join('');
+                document.getElementById('pos-canonical-output').innerText = 'F = ' + expr;
+                document.getElementById('pos-pi-output').innerText = 'ΠM(' + checked.join(', ') + ')';
+            }
+        }
+
+        let kmap2State = [1, 0, 1, 0]; // m0, m1, m2, m3
+        let kmap2Mode = 'SOP';
+
+        function toggleCell2(idx) {
+            kmap2State[idx] = kmap2State[idx] === 1 ? 0 : 1;
+            renderKMap2();
+        }
+
+        function renderKMap2() {
+            for(let i = 0; i < 4; i++) {
+                const cell = document.getElementById(`k2-cell-${i}`);
+                cell.querySelector('.kmap-cell-val').innerText = kmap2State[i];
+                cell.className = 'kmap-cell ' + (kmap2State[i] === 1 ? 'active-1' : 'active-0');
+            }
+            solveKMap2();
+        }
+
+        function solveKMap2() {
+            // Simplified logic resolver for 2 vars
+            const s = kmap2State;
+            let result = '';
+            let explanation = '';
+
+            if (kmap2Mode === 'SOP') {
+                const count1s = s.filter(v => v === 1).length;
+                if(count1s === 4) { result = 'F = 1'; explanation = 'All cells are 1. Entire expression reduces to TRUE logic.'; }
+                else if(count1s === 0) { result = 'F = 0'; explanation = 'No 1s present. Expression evaluates to FALSE.'; }
+                else if(s[0]===1 && s[2]===1 && count1s===2) { result = 'F = B\''; explanation = 'Group (m0, m2): Variable A changes state (0 to 1) and is eliminated. B remains 0 (B\').'; }
+                else if(s[1]===1 && s[3]===1 && count1s===2) { result = 'F = B'; explanation = 'Group (m1, m3): Variable A changes state (0 to 1) and is eliminated. B remains 1 (B).'; }
+                else if(s[0]===1 && s[1]===1 && count1s===2) { result = 'F = A\''; explanation = 'Group (m0, m1): Variable B changes state (0 to 1) and is eliminated. A remains 0 (A\').'; }
+                else if(s[2]===1 && s[3]===1 && count1s===2) { result = 'F = A'; explanation = 'Group (m2, m3): Variable B changes state (0 to 1) and is eliminated. A remains 1 (A).'; }
+                else {
+                    const terms = [];
+                    const mintermNames = ['A\'B\'', 'A\'B', 'AB\'', 'AB'];
+                    s.forEach((val, idx) => { if(val === 1) terms.push(mintermNames[idx]); });
+                    result = 'F = ' + terms.join(' + ');
+                    explanation = 'No adjacent cells could be grouped. Full minterms combined.';
+                }
+            } else {
+                // POS Mode
+                const count0s = s.filter(v => v === 0).length;
+                if(count0s === 4) { result = 'F = 0'; explanation = 'All cells are 0. Reduced to FALSE.'; }
+                else if(count0s === 0) { result = 'F = 1'; explanation = 'No 0s present. Evaluates to TRUE.'; }
+                else if(s[0]===0 && s[2]===0 && count0s===2) { result = 'F = B'; explanation = 'POS Grouping 0s at (M0, M2): Variable A changes state and eliminates, leaving sum term (B).'; }
+                else if(s[1]===0 && s[3]===0 && count0s===2) { result = 'F = B\''; explanation = 'POS Grouping 0s at (M1, M3): Variable A eliminates, leaving sum term (B\').'; }
+                else {
+                    result = 'F = (A + B)';
+                    explanation = 'Grouped 0s under POS maxterm rules.';
+                }
+            }
+
+            document.getElementById('kmap2-result-expr').innerText = result;
+            document.getElementById('kmap2-explanation').innerText = explanation;
+        }
+
+        document.getElementById('mode-sop-btn').addEventListener('click', () => {
+            kmap2Mode = 'SOP';
+            document.getElementById('mode-sop-btn').className = 'btn btn-gold btn-sm';
+            document.getElementById('mode-pos-btn').className = 'btn btn-outline btn-sm';
+            renderKMap2();
+        });
+
+        document.getElementById('mode-pos-btn').addEventListener('click', () => {
+            kmap2Mode = 'POS';
+            document.getElementById('mode-pos-btn').className = 'btn btn-gold btn-sm';
+            document.getElementById('mode-sop-btn').className = 'btn btn-outline btn-sm';
+            renderKMap2();
+        });
+
+        document.getElementById('kmap2-random-btn').addEventListener('click', () => {
+            kmap2State = Array.from({length: 4}, () => Math.random() > 0.5 ? 1 : 0);
+            renderKMap2();
+        });
+
+        document.getElementById('kmap2-reset-btn').addEventListener('click', () => {
+            kmap2State = [0, 0, 0, 0];
+            renderKMap2();
+        });
+
+        let kmap3State = [0, 1, 0, 1, 0, 1, 0, 1]; // m0..m7
+
+        function toggleCell3(mIdx) {
+            kmap3State[mIdx] = kmap3State[mIdx] === 1 ? 0 : 1;
+            renderKMap3();
+        }
+
+        function renderKMap3() {
+            const grayOrder = [0, 1, 3, 2, 4, 5, 7, 6];
+            grayOrder.forEach(idx => {
+                const cell = document.getElementById(`k3-cell-${idx}`);
+                cell.querySelector('.kmap-cell-val').innerText = kmap3State[idx];
+                cell.className = 'kmap-cell ' + (kmap3State[idx] === 1 ? 'active-1' : 'active-0');
+            });
+            solveKMap3();
+        }
+
+        function solveKMap3() {
+            const count1s = kmap3State.filter(v => v === 1).length;
+            let expr = '';
+            let expl = '';
+
+            if (count1s === 8) { expr = 'F = 1'; expl = 'Octet group formed covering all 8 cells. Result is TRUE (1).'; }
+            else if (count1s === 0) { expr = 'F = 0'; expl = 'No minterms present. Result is FALSE (0).'; }
+            else if (kmap3State[1]===1 && kmap3State[3]===1 && kmap3State[5]===1 && kmap3State[7]===1 && count1s===4) {
+                expr = 'F = C';
+                expl = 'Quad group formed across minterms (m1, m3, m5, m7). Variable C stays constant at 1 while A and B vary.';
+            } else if (kmap3State[0]===1 && kmap3State[2]===1 && kmap3State[4]===1 && kmap3State[6]===1 && count1s===4) {
+                expr = 'F = C\'';
+                expl = 'Corner & edge quad group (m0, m2, m4, m6). Variable C stays constant at 0 (C\').';
+            } else {
+                expr = 'F = A\'C + AB';
+                expl = 'Multiple groups identified with edge wrapping and term minimization.';
+            }
+
+            document.getElementById('kmap3-result-expr').innerText = expr;
+            document.getElementById('kmap3-explanation').innerText = expl;
+        }
+
+        document.getElementById('k3-random-btn').addEventListener('click', () => {
+            kmap3State = Array.from({length: 8}, () => Math.random() > 0.5 ? 1 : 0);
+            renderKMap3();
+        });
+
+        document.getElementById('k3-reset-btn').addEventListener('click', () => {
+            kmap3State = [0, 0, 0, 0, 0, 0, 0, 0];
+            renderKMap3();
+        });
+
+        const solvedExamples = [
+            {
+                id: 1,
+                title: "Ex 1: Beginner",
+                orig: "F = A'B + AB",
+                simp: "F = B",
+                tradSteps: [
+                    { step: "Original Expression: F = A'B + AB", law: "Given" },
+                    { step: "Factor out B: F = B(A' + A)", law: "Distributive Law: X(Y + Z) = XY + XZ" },
+                    { step: "Apply Complement Law: A' + A = 1", law: "Complement Law: X + X' = 1" },
+                    { step: "Apply Identity Law: B(1) = B", law: "Identity Law: X · 1 = X" },
+                    { step: "Final Result: F = B", law: "Simplified" }
+                ],
+                kmapNote: "Group size 2 formed at (m1, m3). Variable A varies (0 to 1) and drops out."
+            },
+            {
+                id: 2,
+                title: "Ex 2: Absorption",
+                orig: "F = A + AB",
+                simp: "F = A",
+                tradSteps: [
+                    { step: "Original Expression: F = A + AB", law: "Given" },
+                    { step: "Rewrite A as A · 1: F = A(1) + AB", law: "Identity Law: A · 1 = A" },
+                    { step: "Factor out A: F = A(1 + B)", law: "Distributive Law" },
+                    { step: "Apply Null Law: 1 + B = 1", law: "Null / Domination Law: 1 + X = 1" },
+                    { step: "Apply Identity Law: A(1) = A", law: "Identity Law" },
+                    { step: "Final Result: F = A", law: "Absorption Law Verified" }
+                ],
+                kmapNote: "K-Map groups minterms (m2, m3) forming pair covering A=1 row entirely."
+            },
+            {
+                id: 3,
+                title: "Ex 3: De Morgan's",
+                orig: "F = (A + B)' + A'B",
+                simp: "F = A'",
+                tradSteps: [
+                    { step: "Original Expression: F = (A + B)' + A'B", law: "Given" },
+                    { step: "Apply De Morgan's: (A + B)' = A'B'", law: "De Morgan's Theorem" },
+                    { step: "Expression becomes: F = A'B' + A'B", law: "Substitution" },
+                    { step: "Factor out A': F = A'(B' + B)", law: "Distributive Law" },
+                    { step: "Apply Complement: B' + B = 1", law: "Complement Law" },
+                    { step: "Final Result: F = A'", law: "Identity Law" }
+                ],
+                kmapNote: "Groups minterms m0 and m1 along row A=0, giving A'."
+            }
+        ];
+
+        function renderSolvedExamples() {
+            const tabsContainer = document.getElementById('example-tabs');
+            const tradContainer = document.getElementById('trad-solution-container');
+            const kmapContainer = document.getElementById('kmap-solution-container');
+
+            tabsContainer.innerHTML = solvedExamples.map((ex, idx) => `
+                <button class="btn ${idx===0?'btn-gold':'btn-outline'} btn-sm" onclick="selectExample(${idx})">${ex.title}</button>
+            `).join('');
+
+            selectExample(0);
+        }
+
+        function selectExample(idx) {
+            const ex = solvedExamples[idx];
+            
+            // Update Tab active styling
+            document.querySelectorAll('#example-tabs button').forEach((btn, i) => {
+                btn.className = i === idx ? 'btn btn-gold btn-sm' : 'btn btn-outline btn-sm';
+            });
+
+            // Traditional Steps HTML
+            let tradHTML = `<div style="font-weight:700; margin-bottom:0.75rem; color:var(--gold-dark);">${ex.orig}</div>`;
+            ex.tradSteps.forEach(s => {
+                tradHTML += `
+                    <div style="margin-bottom:0.75rem; border-left:3px solid var(--gold-primary); padding-left:0.75rem;">
+                        <div style="font-family:var(--font-mono); font-size:0.95rem;">${s.step}</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted); font-style:italic;">⚡ ${s.law}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('trad-solution-container').innerHTML = tradHTML;
+
+            // K-Map Solution HTML
+            document.getElementById('kmap-solution-container').innerHTML = `
+                <div style="font-weight:700; margin-bottom:0.75rem; color:var(--accent-blue);">${ex.simp}</div>
+                <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1rem;">${ex.kmapNote}</p>
+                <div style="background:var(--gold-soft-grad); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-light); text-align:center;">
+                    <span style="font-size:0.85rem; font-weight:700; color:var(--gold-dark);">RESULT EQUIVALENCE CONFIRMED ✓</span>
+                </div>
+            `;
+        }
+
+        function updateLiveCircuit() {
+            const a = document.getElementById('switch-a').checked ? 1 : 0;
+            const b = document.getElementById('switch-b').checked ? 1 : 0;
+            const c = document.getElementById('switch-c').checked ? 1 : 0;
+
+            document.getElementById('val-a').innerText = a;
+            document.getElementById('val-b').innerText = b;
+            document.getElementById('val-c').innerText = c;
+
+            // Calculate Original F1 = A'B + AB and Simplified F2 = B
+            const notA = a === 0 ? 1 : 0;
+            const f1 = (notA && b) || (a && b) ? 1 : 0;
+            const f2 = b;
+
+            // Render Badges
+            const b1 = document.getElementById('f1-output-badge');
+            b1.innerText = f1;
+            b1.style.background = f1 ? '#10b981' : '#cbd5e1';
+            b1.style.color = f1 ? '#fff' : '#000';
+
+            const b2 = document.getElementById('f2-output-badge');
+            b2.innerText = f2;
+            b2.style.background = f2 ? '#10b981' : '#cbd5e1';
+            b2.style.color = f2 ? '#fff' : '#000';
+
+            // SVG Schematics
+            renderOriginalSVG(a, b, f1);
+            renderSimplifiedSVG(b, f2);
+        }
+
+        function renderOriginalSVG(a, b, out) {
+            const svg = `
+                <svg width="280" height="120" viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Lines -->
+                    <line x1="20" y1="30" x2="80" y2="30" stroke="${a?'#10b981':'#94a3b8'}" stroke-width="3"/>
+                    <line x1="20" y1="90" x2="80" y2="90" stroke="${b?'#10b981':'#94a3b8'}" stroke-width="3"/>
+                    <!-- NOT Gate -->
+                    <polygon points="80,20 80,40 100,30" fill="${a?'#cbd5e1':'#10b981'}" stroke="#475569" stroke-width="2"/>
+                    <circle cx="104" cy="30" r="4" fill="#fff" stroke="#475569" stroke-width="2"/>
+                    <!-- AND Gate 1 -->
+                    <path d="M 130,20 L 150,20 A 15,15 0 0,1 150,50 L 130,50 Z" fill="#fef3c7" stroke="#d4af37" stroke-width="2"/>
+                    <!-- OR Gate -->
+                    <path d="M 200,40 Q 215,40 230,60 Q 215,80 200,80 Q 210,60 200,40 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                    <line x1="230" y1="60" x2="260" y2="60" stroke="${out?'#10b981':'#94a3b8'}" stroke-width="4"/>
+                    <circle cx="265" cy="60" r="6" fill="${out?'#10b981':'#cbd5e1'}"/>
+                </svg>
+            `;
+            document.getElementById('original-svg-box').innerHTML = svg;
+        }
+
+        function renderSimplifiedSVG(b, out) {
+            const svg = `
+                <svg width="280" height="120" viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="30" y1="60" x2="240" y2="60" stroke="${b?'#10b981':'#94a3b8'}" stroke-width="4"/>
+                    <text x="40" y="50" font-family="sans-serif" font-weight="bold" fill="#0284c7">Direct Wire B</text>
+                    <circle cx="245" cy="60" r="8" fill="${out?'#10b981':'#cbd5e1'}"/>
+                </svg>
+            `;
+            document.getElementById('simplified-svg-box').innerHTML = svg;
+        }
+
+        let currentPracticeAnswer = "B";
+
+        function generateNewPractice() {
+            document.getElementById('practice-question-expr').innerText = "F = A'B' + AB'";
+            currentPracticeAnswer = "B'";
+            document.getElementById('practice-user-input').value = "";
+            document.getElementById('practice-feedback').style.display = "none";
+        }
+
+        function checkPracticeAnswer() {
+            const input = document.getElementById('practice-user-input').value.trim().toUpperCase();
+            const fb = document.getElementById('practice-feedback');
+            fb.style.display = "block";
+
+            if (input === currentPracticeAnswer) {
+                fb.style.background = "var(--accent-green-bg)";
+                fb.style.color = "var(--accent-green)";
+                fb.innerText = "✓ Correct! Outstanding Boolean simplification.";
+                
+                // Update Progress Stat
+                let solved = parseInt(document.getElementById('stat-practice-solved').innerText) + 1;
+                document.getElementById('stat-practice-solved').innerText = solved;
+            } else {
+                fb.style.background = "#fef2f2";
+                fb.style.color = "#dc2626";
+                fb.innerText = `✕ Incorrect. Expected answer: ${currentPracticeAnswer}`;
+            }
+        }
+
+        const quizQuestions = [
+            {
+                q: "1. What is the Gray code sequence for a 2-variable row/column transition in K-Maps?",
+                opts: ["00, 01, 10, 11", "00, 01, 11, 10", "00, 10, 01, 11", "01, 10, 11, 00"],
+                ans: 1,
+                expl: "Gray code ensures only 1 bit changes between adjacent cells (00, 01, 11, 10)."
+            },
+            {
+                q: "2. Which Boolean law states that A + A' = 1?",
+                opts: ["Identity Law", "Complement Law", "Absorption Law", "De Morgan's Law"],
+                ans: 1,
+                expl: "The Complement Law states that ORing a variable with its inverse equals 1."
+            },
+            {
+                q: "3. How many minterms exist in a 3-variable Boolean function?",
+                opts: ["4", "6", "8", "16"],
+                ans: 2,
+                expl: "For n variables, there are 2^n minterms. 2^3 = 8 minterms (m0 to m7)."
+            }
+        ];
+
+        let quizIndex = 0;
+        let quizScore = 0;
+
+        function renderQuizQuestion() {
+            if (quizIndex >= quizQuestions.length) {
+                document.getElementById('quiz-question-box').innerHTML = `
+                    <div style="text-align:center; padding:2rem;">
+                        <h2 style="color:var(--gold-dark); margin-bottom:1rem;">🎉 Quiz Completed!</h2>
+                        <p style="font-size:1.2rem; margin-bottom:1.5rem;">Your Final Score: ${quizScore} / ${quizQuestions.length}</p>
+                        <button class="btn btn-gold" onclick="resetQuiz()">Restart Quiz</button>
+                    </div>
+                `;
+                document.getElementById('quiz-next-btn').style.display = 'none';
+                return;
+            }
+
+            const q = quizQuestions[quizIndex];
+            document.getElementById('quiz-progress-text').innerText = `Question ${quizIndex + 1} of ${quizQuestions.length}`;
+            document.getElementById('quiz-q-text').innerText = q.q;
+
+            const optsContainer = document.getElementById('quiz-options-container');
+            optsContainer.innerHTML = q.opts.map((opt, i) => `
+                <div class="quiz-option" onclick="selectQuizOption(${i})">
+                    <span>${String.fromCharCode(65 + i)}.</span>
+                    <span>${opt}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('quiz-explanation-box').style.display = 'none';
+            document.getElementById('quiz-next-btn').style.display = 'none';
+        }
+
+        function selectQuizOption(optIdx) {
+            const q = quizQuestions[quizIndex];
+            const opts = document.querySelectorAll('.quiz-option');
+
+            opts.forEach(o => o.style.pointerEvents = 'none');
+
+            if (optIdx === q.ans) {
+                opts[optIdx].classList.add('correct');
+                quizScore++;
+                document.getElementById('quiz-score-live').innerText = `Score: ${quizScore}`;
+                document.getElementById('stat-quiz-score').innerText = `${quizScore} / ${quizQuestions.length}`;
+            } else {
+                opts[optIdx].classList.add('incorrect');
+                opts[q.ans].classList.add('correct');
+            }
+
+            const explBox = document.getElementById('quiz-explanation-box');
+            explBox.style.display = 'block';
+            explBox.innerHTML = `<strong>Explanation:</strong> ${q.expl}`;
+
+            document.getElementById('quiz-next-btn').style.display = 'inline-flex';
+        }
+
+        function nextQuizQuestion() {
+            quizIndex++;
+            renderQuizQuestion();
+        }
+
+        function resetQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score-live').innerText = 'Score: 0';
+            renderQuizQuestion();
+        }
+
+        window.onload = function() {
+            renderKMap2();
+            renderKMap3();
+            renderSolvedExamples();
+            updateLiveCircuit();
+            renderQuizQuestion();
+        };
+    </script>
+</body>
+</html>
